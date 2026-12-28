@@ -1,0 +1,187 @@
+// ===== YOUR SETTINGS =====
+// 1. Sign-ups and messages: paste your form link, e.g. "https://formspree.io/f/abcdwxyz"
+const SIGNUP_URL = "https://formspree.io/f/mgaydwjw";
+// 2. Google Analytics (optional): paste your Measurement ID, e.g. "G-XXXXXXXXXX"
+const ANALYTICS_ID = "";
+// 3. Public support email (optional): shows on the Contact page
+const SUPPORT_EMAIL = "";
+// 4. The public GitHub repository shown on "How we built it"
+const GITHUB_REPO = "hansikabalanarayanan-dev/CareConnect-Beta";
+// ===== END OF SETTINGS =====
+
+const T = {
+en: {dir:'ltr', w:'Welcome!', sub:'Find healthcare providers who understand you.', ins:'Insurance', spec:'Specialty', loc:'Location', use:'Use Current Location', go:'Search', n:'Sample Clinic', a:'Family medicine', mi:'6 miles away', med:'Accepts Medicare', h:'Home', res:'Resources', ap:'Appointments', set:'Settings'},
+es: {dir:'ltr', w:'Le damos la bienvenida', sub:'Encuentre proveedores de salud que le entiendan.', ins:'Seguro médico', spec:'Especialidad', loc:'Ubicación', use:'Usar mi ubicación', go:'Buscar', n:'Clínica de ejemplo', a:'Medicina familiar', mi:'A 6 millas', med:'Acepta Medicare', h:'Inicio', res:'Recursos', ap:'Citas', set:'Ajustes'},
+fr: {dir:'ltr', w:'Bienvenue !', sub:'Trouvez des soignants qui vous comprennent.', ins:'Assurance', spec:'Spécialité', loc:'Lieu', use:'Utiliser ma position', go:'Rechercher', n:'Clinique exemple', a:'Médecine familiale', mi:'À 6 miles', med:'Accepte Medicare', h:'Accueil', res:'Ressources', ap:'Rendez-vous', set:'Réglages'},
+ru: {dir:'ltr', w:'Добро пожаловать!', sub:'Найдите врачей, которые вас понимают.', ins:'Страховка', spec:'Специальность', loc:'Местоположение', use:'Моё местоположение', go:'Искать', n:'Клиника (пример)', a:'Семейная медицина', mi:'6 миль от вас', med:'Принимает Medicare', h:'Главная', res:'Ресурсы', ap:'Приёмы', set:'Настройки'},
+ar: {dir:'rtl', w:'مرحبًا!', sub:'اعثر على مقدمي رعاية صحية يفهمونك.', ins:'التأمين', spec:'التخصص', loc:'الموقع', use:'استخدام موقعي الحالي', go:'بحث', n:'عيادة نموذجية', a:'طب الأسرة', mi:'على بُعد 6 أميال', med:'يقبل Medicare', h:'الرئيسية', res:'الموارد', ap:'المواعيد', set:'الإعدادات'},
+zh: {dir:'ltr', w:'欢迎！', sub:'寻找懂您的医疗服务提供者。', ins:'保险', spec:'专科', loc:'位置', use:'使用当前位置', go:'搜索', n:'示例诊所', a:'家庭医学', mi:'距离 6 英里', med:'接受 Medicare', h:'首页', res:'资源', ap:'预约', set:'设置'}
+};
+
+// Data map, headline languages and closest-match search
+
+function UI() {
+  const $ = id => document.getElementById(id), cv = $('map'); if (!cv || cv.dataset.on) return; cv.dataset.on = 1;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), g = cv.getContext('2d');
+  const n = D.n, X = new Float32Array(n), Y = new Float32Array(n), K = new Uint8Array(n), C = new Uint16Array(n);
+  for (let i = 0; i < n; i++) { X[i] = D.p[i * 4] / 10; Y[i] = D.p[i * 4 + 1] / 10; K[i] = D.p[i * 4 + 2]; C[i] = D.p[i * 4 + 3]; }
+  // Table view: the same records in rows, grouped by kind of care
+  const GX = new Float32Array(n), GY = new Float32Array(n), byCare = [...Array(n).keys()].sort((a, b) => K[a] - K[b] || C[a] - C[b]);
+  // On wide screens the introduction sits in the canvas's lower left corner. The table and the close-up keep clear of it.
+  let gap = 0; const intro = document.querySelector('.intro');
+  const corner = () => { const a = intro.getBoundingClientRect(), b = cv.getBoundingClientRect(), z = W / b.width; gap = a.bottom > b.top + 40 && a.top < b.bottom && a.right > b.left && a.right < b.right - b.width * .35 && b.left - a.left < a.width ? (a.right - b.left) * z + 28 : 0; };
+  const table = () => { const mx = D.w / 2 + gap / 2 / k0, w = (W - gap) / k0 - 64, h = H / k0 - 70, cols = Math.round(Math.sqrt(n * w / h * 1.8)), rows = Math.ceil(n / cols), last = Math.ceil(n / rows) - 1;
+    byCare.forEach((i, k) => { GX[i] = mx + w * (Math.floor(k / rows) / last - .5); GY[i] = D.h / 2 + h * ((k % rows) / (rows - 1) - .5); }); };
+  const land = new Path2D(D.st), lines = new Path2D(D.co), mid = {};
+  for (let i = 0; i < n; i++) { const m = mid[C[i]] = mid[C[i]] || [0, 0, 0]; m[0] += X[i]; m[1] += Y[i]; m[2]++; }
+  const label = (list) => list.map(t => { const k = D.c.indexOf(t); return k < 0 ? null : [t.replace('Winston Salem', 'Winston-Salem'), mid[k][0] / mid[k][2], mid[k][1] / mid[k][2]]; }).filter(Boolean);
+  const far = label(['Charlotte', 'Raleigh', 'Asheville', 'Wilmington', 'Greensboro', 'Fayetteville', 'Greenville']), near = label(['Charlotte', 'Huntersville', 'Concord', 'Gastonia', 'Matthews', 'Monroe', 'Mooresville', 'Davidson', 'Pineville']);
+  const V = { map: [D.w / 2, D.h / 2, 1], clt: [D.clt[0], D.clt[1] - 6, 5] };
+  let W, H, k0, place = calm.matches ? 1 : 0, goal = 1, cam = [...V.map], to = V.map, view = 'map', chosen = false, sel = -1, mix = 0, hot = -1, raf = 0, last = 0, wait = calm.matches ? 0 : 650;
+  const size = () => { const r = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * r; cv.height = H * r; g.setTransform(r, 0, 0, r, 0, 0); k0 = Math.min(W / (D.w + 24), H / (D.h + 20)); corner(); table(); V.clt[2] = W < 480 ? 7.6 : 5; V.clt[0] = D.clt[0] - gap / 2 / k0 / V.clt[2]; if (cam[2] > 4.9) cam = [...V.clt]; go(); };
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, clamp = t => Math.max(0, Math.min(1, t));
+  const sx = x => W / 2 + (x - cam[0]) * k0 * cam[2], sy = y => H / 2 + (y - cam[1]) * k0 * cam[2];
+  function draw() {
+    g.clearRect(0, 0, W, H); const s = k0 * cam[2], shown = ease(clamp(place * 1.6 - .6));
+    g.save(); g.globalAlpha = shown; g.translate(W / 2 - cam[0] * s, H / 2 - cam[1] * s); g.scale(s, s);
+    g.fillStyle = '#4a5594'; g.fill(land); g.lineWidth = .8 / s; g.strokeStyle = 'rgba(255,255,255,.22)'; g.stroke(lines); g.lineWidth = 1.3 / s; g.strokeStyle = 'rgba(255,255,255,.6)'; g.stroke(land); g.restore();
+    const r = Math.max(W < 480 ? .62 : .8, 2.05 * k0 * Math.pow(cam[2], .62));
+    for (let pass = 0; pass < 2; pass++) {
+      g.fillStyle = pass ? '#f3bd4b' : '#fff'; g.globalAlpha = pass ? 1 : 1 - .68 * mix; g.beginPath();
+      for (let i = 0; i < n; i++) {
+        const on = (sel >= 0 && K[i] === sel) || (hot >= 0 && C[i] === hot); if (on != pass) continue;
+        const e = ease(clamp(place * 1.7 - .7 * (X[i] / D.w))), x = sx(GX[i] + (X[i] - GX[i]) * e), y = sy(GY[i] + (Y[i] - GY[i]) * e);
+        if (x < -9 || y < -9 || x > W + 9 || y > H + 9) continue;
+        const q = pass ? r * (1 + .35 * (hot >= 0 ? 1 : mix)) : r; g.moveTo(x + q, y); g.arc(x, y, q, 0, 6.2832);
+      }
+      g.fill();
+    }
+    if (gap && cam[2] > 1.05) g.clearRect(0, 0, gap, H);
+    g.globalAlpha = shown; const big = W > 640; g.font = '600 ' + (big ? 15 : 12) + 'px Archivo, sans-serif'; g.textBaseline = 'middle';
+    for (const [t, x, y] of (cam[2] > 2.4 ? (big ? near : near.filter(l => !/Matthews|Davidson|Monroe|Pineville/.test(l[0]))) : big ? far : far.slice(0, 4))) {
+      const off = cam[2] > 2.4 ? 30 : t === 'Charlotte' || t === 'Raleigh' ? 38 * k0 + 8 : 24 * k0 + 6, px = sx(x), py = sy(y) + off + 8, w = g.measureText(t).width;
+      if (px < 20 || px > W - 20 || py > H - 6 || (gap && cam[2] > 1.05 && px - w / 2 < gap)) continue;
+      g.fillStyle = '#4a5594'; g.fillRect(px - w / 2 - 5, py - 10, w + 10, 20); g.fillStyle = '#fff'; g.fillText(t, px - w / 2, py);
+    }
+    g.globalAlpha = 1;
+  }
+  function tick(t) {
+    raf = 0; const dt = Math.min(50, last ? t - last : 16); last = t; let busy = false;
+    if (wait > 0) { wait -= dt; busy = true; }
+    else if (place !== goal) /* fly */ { const d = calm.matches ? 1 : dt / 1900; place = goal > place ? Math.min(goal, place + d) : Math.max(goal, place - d * 1.4); busy = true; }
+    const f = calm.matches ? 1 : 1 - Math.exp(-dt / 170), want = sel >= 0 || hot >= 0 ? 1 : 0;
+    for (let i = 0; i < 3; i++) { const d = to[i] - cam[i]; if (Math.abs(d) > .002 * (i < 2 ? 100 : 1)) { cam[i] += d * f; busy = true; } else cam[i] = to[i]; }
+    if (Math.abs(want - mix) > .01) { mix += (want - mix) * f; busy = true; } else mix = want;
+    if (place === 1 && to !== V[view]) { to = V[view]; busy = true; }
+    draw(); if (busy) go(); else last = 0;
+  }
+  const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const read = $('read'), base = read.textContent, fmt = v => v.toLocaleString('en-US'), rec = v => fmt(v) + (v === 1 ? ' record' : ' records');
+  const say = () => { read.textContent = hot >= 0 ? D.c[hot].replace('Winston Salem', 'Winston-Salem') + ': ' + rec(D.cn[hot]) : sel >= 0 ? D.g[sel] + ': ' + rec(D.gn[sel]) + ' across the state' : view === 'clt' ? 'Greater Charlotte, up close. ' + rec(n) + ' statewide.' : base; };
+  const press = (q, b) => document.querySelectorAll(q).forEach(e => e.setAttribute('aria-pressed', e === b));
+  document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { sel = +b.dataset.g; hot = -1; press('[data-g]', b); say(); go(); }));
+  const show = v => { view = v === 'clt' ? 'clt' : 'map'; goal = v === 'rec' ? 0 : 1; if (place === 1 || v === 'rec' || calm.matches) to = V[view]; hot = -1; press('[data-v]', document.querySelector('[data-v=' + v + ']')); say(); go(); };
+  document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { chosen = true; wait = 0; show(b.dataset.v); }));
+  // An upright phone opens on Charlotte, where the dots are big enough to see. Wider screens show the whole state. Turning the phone switches.
+  const upright = matchMedia('(max-width: 700px) and (orientation: portrait)'), fit = () => { if (!chosen) show(upright.matches ? 'clt' : 'map'); };
+  upright.addEventListener('change', fit); fit();
+  const probe = e => {
+    if (place < 1) return; const b = cv.getBoundingClientRect(), z = W / b.width, mx = (e.clientX - b.left) * z, my = (e.clientY - b.top) * z; let best = 484, hit = -1;
+    for (let i = 0; i < n; i++) { const dx = sx(X[i]) - mx, dy = sy(Y[i]) - my, d = dx * dx + dy * dy; if (d < best) { best = d; hit = C[i]; } }
+    if (hit !== hot) { hot = hit; say(); go(); }
+  };
+  cv.addEventListener('pointermove', probe); cv.addEventListener('pointerdown', probe);
+  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && hot >= 0) { hot = -1; say(); go(); } });
+  new ResizeObserver(size).observe(cv); if (document.fonts) document.fonts.ready.then(go);
+
+  // Close the menu after a choice
+  const menu = document.querySelector('.menu'); if (menu) menu.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });
+
+  // Headline in six languages
+  const HL = { en: 'Look for care in your own language.', es: 'Busque atención médica en su idioma.', fr: 'Cherchez des soins dans votre langue.', ru: 'Ищите врача на своём языке.', ar: 'ابحث عن الرعاية الصحية بلغتك.', zh: '用您自己的语言寻找医疗服务。' };
+  document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => { const h = $('h1'), k = b.dataset.h; h.textContent = HL[k]; h.lang = b.lang; h.dir = k === 'ar' ? 'rtl' : 'ltr'; h.style.letterSpacing = k === 'ar' ? '0' : '-0.04em'; h.style.lineHeight = k === 'ar' ? '1.2' : k === 'zh' ? '1.05' : '0.94'; press('[data-h]', b); }));
+
+  // Closest-match search: the fewest single-letter edits that turn the query into part of the name (Sellers' algorithm)
+  const edits = (q, t) => { let a = new Array(t.length + 1).fill(0); for (let i = 1; i <= q.length; i++) { const b = [i]; for (let j = 1; j <= t.length; j++) b[j] = Math.min(a[j - 1] + (q[i - 1] !== t[j - 1]), a[j] + 1, b[j - 1] + 1); a = b; } return Math.min(...a); };
+  const fz = $('fz'), li = [...$('fzr').children];
+  const find = () => {
+    const q = fz.value.trim().toLowerCase(), hits = q.length < 2 ? [] : D.s.map(([t, c]) => { const l = t.toLowerCase(); return { t, c, e: edits(q, l), p: l.indexOf(q[0]) === 0 ? 0 : 1 }; }).filter(h => h.e <= Math.max(1, Math.floor(q.length * .4))).sort((a, b) => a.e - b.e || a.p - b.p || b.c - a.c).slice(0, 4);
+    li.forEach((el, i) => { const h = hits[i], [a, b, c] = el.children; el.style.visibility = h || (!i && q.length > 1) ? 'visible' : 'hidden';
+      a.textContent = h ? h.t : i ? '' : 'Nothing close enough. Try another word.'; b.textContent = h ? (h.e ? h.e + (h.e > 1 ? ' letters off' : ' letter off') : 'Exact') + ', ' + rec(h.c) : ''; c.firstElementChild.style.width = h ? Math.round((1 - h.e / q.length) * 100) + '%' : '0'; });
+  };
+  fz.addEventListener('input', find); find();
+}
+if (typeof D !== 'undefined') UI();
+
+// Phone preview: switch languages
+const phone = document.getElementById('phone');
+function show(k) {
+  const t = T[k]; phone.dir = t.dir; phone.lang = k === 'zh' ? 'zh-Hans' : k;
+  phone.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
+  document.querySelectorAll('.lang').forEach(b => { b.classList.toggle('on', b.dataset.l === k); b.setAttribute('aria-pressed', b.dataset.l === k); });
+}
+if (phone) { document.querySelectorAll('.lang').forEach(b => b.onclick = () => show(b.dataset.l)); show('en'); }
+
+// Forms. The hidden "_gotcha" box is a trap: people never see it, and anything that fills it in is treated as spam.
+document.querySelectorAll('[data-join]').forEach(f => { const g = document.createElement('input'); g.name = '_gotcha'; g.tabIndex = -1; g.autocomplete = 'off'; g.style.display = 'none'; g.setAttribute('aria-hidden', 'true'); f.append(g); });
+document.querySelectorAll('[data-join]').forEach(f => f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = document.getElementById(f.dataset.join), b = f.querySelector('button'), contact = f.dataset.join === 'msg3';
+  if (!SIGNUP_URL) { m.textContent = 'This form isn’t connected yet, so nothing was sent.'; return; }
+  b.disabled = true; m.textContent = 'Sending…';
+  try {
+    const data = new FormData(f); data.append('form', contact ? 'Contact' : 'Email list'); data.append('_subject', contact ? 'CareConnect: new message' : 'CareConnect: new sign-up');
+    const r = await fetch(SIGNUP_URL, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+    // 403 means the form service wants to check for robots first, so let its own page do that
+    if (r.status === 403) { data.forEach((v, k) => { if (!f.elements[k]) { const h = document.createElement('input'); h.type = 'hidden'; h.name = k; h.value = v; f.append(h); } }); f.action = SIGNUP_URL; f.method = 'POST'; f.submit(); return; }
+    if (!r.ok) throw 0;
+    f.reset();
+    if (contact) m.textContent = 'Got it. We’ll reply within 3 days.'; else location.href = 'thank-you.html';
+  } catch { m.textContent = 'That didn’t go through. Please try again.'; }
+  b.disabled = false;
+}));
+
+// Support email on the Contact page
+const mail = document.getElementById('support');
+if (mail && SUPPORT_EMAIL) { const a = document.createElement('a'); a.href = 'mailto:' + SUPPORT_EMAIL; a.textContent = SUPPORT_EMAIL; mail.append('Or email us: ', a); }
+
+// GitHub REST API: when the code was last updated, and what it is written in
+const gh = document.getElementById('gh-text');
+if (gh && GITHUB_REPO) (async () => {
+  try {
+    let d = null; try { d = JSON.parse(sessionStorage.getItem('cc-gh')); } catch {}
+    if (!d) {
+      const get = async p => { const r = await fetch('https://api.github.com/repos/' + GITHUB_REPO + p, { headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } }); if (!r.ok) throw 0; return r.json(); };
+      const [repo, langs] = await Promise.all([get(''), get('/languages')]);
+      d = { at: repo.pushed_at, langs }; try { sessionStorage.setItem('cc-gh', JSON.stringify(d)); } catch {}
+    }
+    gh.textContent += ' Last updated ' + new Date(d.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '.';
+    const all = Object.entries(d.langs), sum = all.reduce((n, l) => n + l[1], 0), top = all.map(l => [l[0], l[1] / sum * 100]).filter(l => l[1] >= 1).slice(0, 4);
+    const bar = document.getElementById('gh-bar'), ink = ['#5661a3', '#202a44', '#94a1dc', '#c3ccf0'];
+    top.forEach((l, i) => { const s = document.createElement('span'); s.style.cssText = 'border-radius:5px;background:' + ink[i] + ';flex:' + l[1] + ' 1 0'; bar.append(s); });
+    document.getElementById('gh-langs').textContent = top.map(l => l[0] + ' ' + Math.round(l[1]) + '%').join('  ·  ');
+  } catch { document.getElementById('gh-bar').remove(); }
+})();
+
+// Phone button at the bottom hides while a sign-up form is on screen
+const stick = document.querySelector('.stick');
+if (stick && 'IntersectionObserver' in window) {
+  const seen = new Set(), io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); stick.classList.toggle('off', seen.size > 0); });
+  document.querySelectorAll('[data-join]').forEach(f => io.observe(f));
+}
+
+// Google Analytics loads only if an ID is set and the visitor says yes
+if (ANALYTICS_ID) {
+  let ok = null; try { ok = localStorage.getItem('cc-count'); } catch {}
+  const start = () => { const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ANALYTICS_ID; document.head.append(s);
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', ANALYTICS_ID); };
+  if (ok === 'yes') start();
+  else if (ok !== 'no') {
+    const d = document.createElement('div'); d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Visitor counts');
+    d.style.cssText = 'position:fixed;z-index:10;right:16px;bottom:84px;left:16px;max-width:400px;margin-left:auto;padding:20px;border-radius:12px;background:#202a44;color:#fff;font:16px/1.45 Figtree,sans-serif';
+    d.innerHTML = '<p style="margin:0 0 14px">Can we count your visit with Google Analytics? The site works the same either way.</p>';
+    for (const [t, v] of [['Yes', 'yes'], ['No', 'no']]) { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'min-height:44px;padding:0 24px;margin-right:10px;border:0;border-radius:12px;background:#fff;color:#202a44;font-weight:600;cursor:pointer';
+      b.onclick = () => { try { localStorage.setItem('cc-count', v); } catch {} d.remove(); if (v === 'yes') start(); }; d.append(b); }
+    document.body.append(d);
+  }
+}
