@@ -13,7 +13,7 @@ The app itself lives in [CareConnect-Beta](https://github.com/hansikabalanarayan
 | `index.html` | Home page |
 | `how-we-built-it.html` | Case study and architecture diagram |
 | `contact.html`, `privacy.html`, `thank-you.html`, `404.html` | The other pages |
-| `site.js` | Settings (at the top), the data map, the search demo and the forms |
+| `site.js` | Settings (at the top), the data map, the search demo, the interpreter card preview and the forms |
 | `translations.js` | Every phrase in Spanish, French, Russian, Arabic and Chinese |
 | `map-data.js` | 2,120 provider records from the app's data, placed by ZIP code area. No names or addresses. |
 | `share.jpg` | Picture for link previews |

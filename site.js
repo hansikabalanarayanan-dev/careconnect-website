@@ -155,6 +155,26 @@ function show(k) {
 }
 if (phone) { document.querySelectorAll('.lang').forEach(b => b.onclick = () => show(b.dataset.l)); show('en'); }
 
+// Interpreter card preview: English for the front desk, the visitor's language below. It starts with the language the page is in.
+const CARD = {
+  es: ['Spanish', 'Hablo español.', 'Por favor, consígame un intérprete.'],
+  fr: ['French', 'Je parle français.', 'Merci de me trouver un interprète.'],
+  ru: ['Russian', 'Я говорю по-русски.', 'Пожалуйста, найдите мне переводчика.'],
+  ar: ['Arabic', 'أتحدث العربية.', 'من فضلكم، أحضروا لي مترجمًا فوريًا.'],
+  zh: ['Mandarin Chinese', '我说普通话。', '请帮我找一位口译员。']
+};
+const card = document.getElementById('icard');
+if (card) {
+  const [top, own] = card.children, set = (p, a, b) => { p.firstElementChild.textContent = a; p.lastChild.nodeValue = ' ' + b; };
+  const pick = k => {
+    set(top, 'I speak ' + CARD[k][0] + '.', 'Please find me an interpreter.'); set(own, CARD[k][1], CARD[k][2]);
+    own.lang = LG[k]; own.dir = k === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('.cl').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === k));
+  };
+  document.querySelectorAll('.cl').forEach(b => b.addEventListener('click', () => pick(b.dataset.c)));
+  document.addEventListener('cc-lang', () => { if (CARD[lang]) pick(lang); });
+}
+
 // Forms. The hidden "_gotcha" box is a trap: people never see it, and anything that fills it in is treated as spam.
 document.querySelectorAll('[data-join]').forEach(f => { const g = document.createElement('input'); g.name = '_gotcha'; g.tabIndex = -1; g.autocomplete = 'off'; g.style.display = 'none'; g.setAttribute('aria-hidden', 'true'); f.append(g); });
 document.querySelectorAll('[data-join]').forEach(f => f.addEventListener('submit', async e => {
