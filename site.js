@@ -18,7 +18,44 @@ ar: {dir:'rtl', w:'مرحبًا!', sub:'اعثر على مقدمي رعاية ص
 zh: {dir:'ltr', w:'欢迎！', sub:'寻找懂您的医疗服务提供者。', ins:'保险', spec:'专科', loc:'位置', use:'使用当前位置', go:'搜索', n:'示例诊所', a:'家庭医学', mi:'距离 6 英里', med:'接受 Medicare', h:'首页', res:'资源', ap:'预约', set:'设置'}
 };
 
-// Data map, headline languages and closest-match search
+// The whole site in six languages. The words are in TR: each English phrase, then es, fr, ru, ar, zh.
+const LG = { en: 'en', es: 'es', fr: 'fr', ru: 'ru', ar: 'ar', zh: 'zh-Hans' }, LOC = { en: 'en-US', es: 'es-US', fr: 'fr-FR', ru: 'ru-RU', ar: 'en-US', zh: 'zh-CN' };
+let lang = 'en';
+const tr = (s, v) => { const w = TR[s], i = Object.keys(LG).indexOf(lang) - 1; let o = i >= 0 && w ? w[i] : s; for (const k in v) o = o.replace('{' + k + '}', v[k]); return o; };
+function languages() {
+  const root = document.querySelector('.wr'); if (!root || root.dataset.tr) return; root.dataset.tr = 1;
+  const words = [], attrs = [], skip = 'script,style,code,#phone,.lang,[data-h],[role=status],#read,#fzr', walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  // Menus keep sending their English value, so every sign-up reads the same in the inbox
+  root.querySelectorAll('option').forEach(o => o.setAttribute('value', o.value));
+  while (walk.nextNode()) { const n = walk.currentNode, t = n.nodeValue, key = t.trim().replace(/\s+/g, ' '); if (TR[key] && !n.parentElement.closest(skip)) words.push([n, key, /^\s/.test(t) ? ' ' : '', /\s$/.test(t) ? ' ' : '']); }
+  root.querySelectorAll('[placeholder],[aria-label]').forEach(e => { for (const a of ['placeholder', 'aria-label']) { const v = e.getAttribute(a); if (v && TR[v]) attrs.push([e, a, v]); } });
+  const pick = (k, save) => {
+    lang = k; root.lang = LG[k]; root.dir = k === 'ar' ? 'rtl' : 'ltr';
+    for (const [n, key, a, b] of words) n.nodeValue = a + tr(key) + b;
+    for (const [e, a, v] of attrs) e.setAttribute(a, tr(v));
+    root.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === k));
+    root.querySelectorAll('[data-en-hide]').forEach(e => { e.style.display = k === 'en' ? 'none' : ''; });
+    // The sign-up form and the phone preview follow the visitor's language
+    const i = Object.keys(LG).indexOf(k), own = root.querySelector('#lang2'), wall = root.querySelectorAll('.lang')[i];
+    if (own) own.selectedIndex = i; if (wall) wall.click();
+    if (save) try { localStorage.setItem('cc-lang', k); } catch {}
+    document.dispatchEvent(new CustomEvent('cc-lang', { detail: { save } }));
+  };
+  root.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => pick(b.dataset.h, true)));
+  // A link such as /?lang=es opens in that language. Otherwise use the last choice made in this browser.
+  let first = null; try { first = new URLSearchParams(location.search).get('lang'); } catch {}
+  const linked = !!LG[first]; if (!linked) try { first = localStorage.getItem('cc-lang'); } catch {}
+  if (LG[first] && (linked || first !== 'en')) return () => pick(first, linked);
+}
+
+const TITLE = document.title, openIn = languages();
+document.addEventListener('cc-lang', e => {
+  document.documentElement.lang = LG[lang]; document.title = tr(TITLE);
+  // Keep the language in the address, so a copied link opens the same way
+  try { const u = new URL(location); lang === 'en' ? u.searchParams.delete('lang') : u.searchParams.set('lang', lang); history.replaceState(null, '', u); } catch {}
+});
+
+// Data map and closest-match search
 
 function UI() {
   const $ = id => document.getElementById(id), cv = $('map'); if (!cv || cv.dataset.on) return; cv.dataset.on = 1;
@@ -76,8 +113,8 @@ function UI() {
     draw(); if (busy) go(); else last = 0;
   }
   const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  const read = $('read'), base = read.textContent, fmt = v => v.toLocaleString('en-US'), rec = v => fmt(v) + (v === 1 ? ' record' : ' records');
-  const say = () => { read.textContent = hot >= 0 ? D.c[hot].replace('Winston Salem', 'Winston-Salem') + ': ' + rec(D.cn[hot]) : sel >= 0 ? D.g[sel] + ': ' + rec(D.gn[sel]) + ' across the state' : view === 'clt' ? 'Greater Charlotte, up close. ' + rec(n) + ' statewide.' : base; };
+  const read = $('read'), base = read.textContent, fmt = v => v.toLocaleString(LOC[lang]), rec = v => tr(v === 1 ? '{n} record' : '{n} records', { n: fmt(v) });
+  const say = () => { read.textContent = hot >= 0 ? tr('{g}: {r}', { g: D.c[hot].replace('Winston Salem', 'Winston-Salem'), r: rec(D.cn[hot]) }) : sel >= 0 ? tr('{g}: {r} across the state', { g: tr(D.g[sel]), r: rec(D.gn[sel]) }) : view === 'clt' ? tr('Greater Charlotte, up close. {r} statewide.', { r: rec(n) }) : tr(base); };
   const press = (q, b) => document.querySelectorAll(q).forEach(e => e.setAttribute('aria-pressed', e === b));
   document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { sel = +b.dataset.g; hot = -1; press('[data-g]', b); say(); go(); }));
   const show = v => { view = v === 'clt' ? 'clt' : 'map'; goal = v === 'rec' ? 0 : 1; if (place === 1 || v === 'rec' || calm.matches) to = V[view]; hot = -1; press('[data-v]', document.querySelector('[data-v=' + v + ']')); say(); go(); };
@@ -97,19 +134,15 @@ function UI() {
   // Close the menu after a choice
   const menu = document.querySelector('.menu'); if (menu) menu.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });
 
-  // Headline in six languages
-  const HL = { en: 'Look for care in your own language.', es: 'Busque atención médica en su idioma.', fr: 'Cherchez des soins dans votre langue.', ru: 'Ищите врача на своём языке.', ar: 'ابحث عن الرعاية الصحية بلغتك.', zh: '用您自己的语言寻找医疗服务。' };
-  document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => { const h = $('h1'), k = b.dataset.h; h.textContent = HL[k]; h.lang = b.lang; h.dir = k === 'ar' ? 'rtl' : 'ltr'; h.style.letterSpacing = k === 'ar' ? '0' : '-0.04em'; h.style.lineHeight = k === 'ar' ? '1.2' : k === 'zh' ? '1.05' : '0.94'; press('[data-h]', b); }));
-
   // Closest-match search: the fewest single-letter edits that turn the query into part of the name (Sellers' algorithm)
   const edits = (q, t) => { let a = new Array(t.length + 1).fill(0); for (let i = 1; i <= q.length; i++) { const b = [i]; for (let j = 1; j <= t.length; j++) b[j] = Math.min(a[j - 1] + (q[i - 1] !== t[j - 1]), a[j] + 1, b[j - 1] + 1); a = b; } return Math.min(...a); };
   const fz = $('fz'), li = [...$('fzr').children];
   const find = () => {
     const q = fz.value.trim().toLowerCase(), hits = q.length < 2 ? [] : D.s.map(([t, c]) => { const l = t.toLowerCase(); return { t, c, e: edits(q, l), p: l.indexOf(q[0]) === 0 ? 0 : 1 }; }).filter(h => h.e <= Math.max(1, Math.floor(q.length * .4))).sort((a, b) => a.e - b.e || a.p - b.p || b.c - a.c).slice(0, 4);
     li.forEach((el, i) => { const h = hits[i], [a, b, c] = el.children; el.style.visibility = h || (!i && q.length > 1) ? 'visible' : 'hidden';
-      a.textContent = h ? h.t : i ? '' : 'Nothing close enough. Try another word.'; b.textContent = h ? (h.e ? h.e + (h.e > 1 ? ' letters off' : ' letter off') : 'Exact') + ', ' + rec(h.c) : ''; c.firstElementChild.style.width = h ? Math.round((1 - h.e / q.length) * 100) + '%' : '0'; });
+      a.textContent = h ? h.t : i ? '' : tr('Nothing close enough. Try another word.'); b.textContent = h ? tr(h.e ? (h.e > 1 ? '{e} letters off, {r}' : '{e} letter off, {r}') : 'Exact, {r}', { e: h.e, r: rec(h.c) }) : ''; c.firstElementChild.style.width = h ? Math.round((1 - h.e / q.length) * 100) + '%' : '0'; });
   };
-  fz.addEventListener('input', find); find();
+  fz.addEventListener('input', find); find(); document.addEventListener('cc-lang', () => { say(); find(); size(); });
 }
 if (typeof D !== 'undefined') UI();
 
@@ -127,8 +160,8 @@ document.querySelectorAll('[data-join]').forEach(f => { const g = document.creat
 document.querySelectorAll('[data-join]').forEach(f => f.addEventListener('submit', async e => {
   e.preventDefault();
   const m = document.getElementById(f.dataset.join), b = f.querySelector('button'), contact = f.dataset.join === 'msg3';
-  if (!SIGNUP_URL) { m.textContent = 'This form isn’t connected yet, so nothing was sent.'; return; }
-  b.disabled = true; m.textContent = 'Sending…';
+  if (!SIGNUP_URL) { m.textContent = tr('This form isn’t connected yet, so nothing was sent.'); return; }
+  b.disabled = true; m.textContent = tr('Sending…');
   try {
     const data = new FormData(f); data.append('form', contact ? 'Contact' : 'Email list'); data.append('_subject', contact ? 'CareConnect: new message' : 'CareConnect: new sign-up');
     const r = await fetch(SIGNUP_URL, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
@@ -136,14 +169,14 @@ document.querySelectorAll('[data-join]').forEach(f => f.addEventListener('submit
     if (r.status === 403) { data.forEach((v, k) => { if (!f.elements[k]) { const h = document.createElement('input'); h.type = 'hidden'; h.name = k; h.value = v; f.append(h); } }); f.action = SIGNUP_URL; f.method = 'POST'; f.submit(); return; }
     if (!r.ok) throw 0;
     f.reset();
-    if (contact) m.textContent = 'Got it. We’ll reply within 3 days.'; else location.href = 'thank-you.html';
-  } catch { m.textContent = 'That didn’t go through. Please try again.'; }
+    if (contact) m.textContent = tr('Got it. We’ll reply within 3 days.'); else location.href = 'thank-you.html';
+  } catch { m.textContent = tr('That didn’t go through. Please try again.'); }
   b.disabled = false;
 }));
 
 // Support email on the Contact page
 const mail = document.getElementById('support');
-if (mail && SUPPORT_EMAIL) { const a = document.createElement('a'); a.href = 'mailto:' + SUPPORT_EMAIL; a.textContent = SUPPORT_EMAIL; mail.append('Or email us: ', a); }
+if (mail && SUPPORT_EMAIL) { const a = document.createElement('a'); a.href = 'mailto:' + SUPPORT_EMAIL; a.textContent = SUPPORT_EMAIL; mail.append('Or email us:', ' ', a); }
 
 // GitHub REST API: when the code was last updated, and what it is written in
 const gh = document.getElementById('gh-text');
@@ -155,7 +188,7 @@ if (gh && GITHUB_REPO) (async () => {
       const [repo, langs] = await Promise.all([get(''), get('/languages')]);
       d = { at: repo.pushed_at, langs }; try { sessionStorage.setItem('cc-gh', JSON.stringify(d)); } catch {}
     }
-    gh.textContent += ' Last updated ' + new Date(d.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '.';
+    const when = document.createElement('span'), date = () => { when.textContent = ' ' + tr('Last updated {d}.', { d: new Date(d.at).toLocaleDateString(lang === 'ar' ? 'ar-u-nu-latn' : LOC[lang], { month: 'long', day: 'numeric', year: 'numeric' }) }); }; gh.append(when); date(); document.addEventListener('cc-lang', date);
     const all = Object.entries(d.langs), sum = all.reduce((n, l) => n + l[1], 0), top = all.map(l => [l[0], l[1] / sum * 100]).filter(l => l[1] >= 1).slice(0, 4);
     const bar = document.getElementById('gh-bar'), ink = ['#5661a3', '#202a44', '#94a1dc', '#c3ccf0'];
     top.forEach((l, i) => { const s = document.createElement('span'); s.style.cssText = 'border-radius:5px;background:' + ink[i] + ';flex:' + l[1] + ' 1 0'; bar.append(s); });
@@ -170,6 +203,9 @@ if (stick && 'IntersectionObserver' in window) {
   document.querySelectorAll('[data-join]').forEach(f => io.observe(f));
 }
 
+// Open in the visitor's language
+if (openIn) openIn();
+
 // Google Analytics loads only if an ID is set and the visitor says yes
 if (ANALYTICS_ID) {
   let ok = null; try { ok = localStorage.getItem('cc-count'); } catch {}
@@ -180,7 +216,7 @@ if (ANALYTICS_ID) {
     const d = document.createElement('div'); d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Visitor counts');
     d.style.cssText = 'position:fixed;z-index:10;right:16px;bottom:84px;left:16px;max-width:400px;margin-left:auto;padding:20px;border-radius:12px;background:#202a44;color:#fff;font:16px/1.45 Figtree,sans-serif';
     d.innerHTML = '<p style="margin:0 0 14px">Can we count your visit with Google Analytics? The site works the same either way.</p>';
-    for (const [t, v] of [['Yes', 'yes'], ['No', 'no']]) { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'min-height:44px;padding:0 24px;margin-right:10px;border:0;border-radius:12px;background:#fff;color:#202a44;font-weight:600;cursor:pointer';
+    for (const [t, v] of [['Yes', 'yes'], ['No', 'no']]) { const b = document.createElement('button'); b.textContent = tr(t); b.style.cssText = 'min-height:44px;padding:0 24px;margin-right:10px;border:0;border-radius:12px;background:#fff;color:#202a44;font-weight:600;cursor:pointer';
       b.onclick = () => { try { localStorage.setItem('cc-count', v); } catch {} d.remove(); if (v === 'yes') start(); }; d.append(b); }
     document.body.append(d);
   }

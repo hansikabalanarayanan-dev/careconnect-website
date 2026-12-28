@@ -14,6 +14,7 @@ The app itself lives in [CareConnect-Beta](https://github.com/hansikabalanarayan
 | `how-we-built-it.html` | Case study and architecture diagram |
 | `contact.html`, `privacy.html`, `thank-you.html`, `404.html` | The other pages |
 | `site.js` | Settings (at the top), the data map, the search demo and the forms |
+| `translations.js` | Every phrase in Spanish, French, Russian, Arabic and Chinese |
 | `map-data.js` | 2,120 provider records from the app's data, placed by ZIP code area. No names or addresses. |
 | `share.jpg` | Picture for link previews |
 | `robots.txt`, `sitemap.xml` | Help search engines find the pages |
@@ -29,6 +30,12 @@ Edit the lines at the top of `site.js`:
 - `ANALYTICS_ID`: a Google Analytics ID. Optional, and it only loads after a visitor says yes.
 - `SUPPORT_EMAIL`: an address to show on the contact page. Optional.
 - `GITHUB_REPO`: the repository shown on "How we built it".
+
+## Languages
+
+The language buttons change the whole site, and Arabic switches to a right-to-left layout. You can link straight to a language, for example https://careconnect-nc.vercel.app/?lang=es (`es`, `fr`, `ru`, `ar` or `zh`).
+
+The translations were made with AI help and still need checking by fluent speakers. To fix one, edit the words between the quotes in `translations.js`. If you change English text on a page, change the matching English phrase there too.
 
 ## Run it on your computer
 
