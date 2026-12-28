@@ -2,6 +2,8 @@
 
 The website for CareConnect, a phone app that helps people in North Carolina find a clinic, keep track of visits and get to trusted health information, in six languages.
 
+**Live site:** https://careconnect-nc.vercel.app
+
 The app itself lives in [CareConnect-Beta](https://github.com/hansikabalanarayanan-dev/CareConnect-Beta).
 
 ## What's here
@@ -14,6 +16,7 @@ The app itself lives in [CareConnect-Beta](https://github.com/hansikabalanarayan
 | `site.js` | Settings (at the top), the data map, the search demo and the forms |
 | `map-data.js` | 2,120 provider records from the app's data, placed by ZIP code area. No names or addresses. |
 | `share.jpg` | Picture for link previews |
+| `robots.txt`, `sitemap.xml` | Help search engines find the pages |
 | `vercel.json` | Hosting settings and security headers |
 
 It is plain HTML, CSS and JavaScript, with no framework and no build step.
@@ -37,4 +40,4 @@ Then open http://localhost:8000.
 
 ## Put it live
 
-Import this repository in Vercel, choose "Other" as the framework, and leave the build command empty. After that, each change saved to `main` goes live by itself.
+The site is hosted on Vercel, which is connected to this repository. Each change saved to `main` goes live by itself.

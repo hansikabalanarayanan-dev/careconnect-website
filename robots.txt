@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /thank-you.html
+Disallow: /thank-you
+
+Sitemap: https://careconnect-nc.vercel.app/sitemap.xml
