@@ -6,7 +6,7 @@ const ANALYTICS_ID = "";
 // 3. Public support email (optional): shows on the Contact page
 const SUPPORT_EMAIL = "";
 // 4. The public GitHub repository shown on "How we built it"
-const GITHUB_REPO = "hansikabalanarayanan-dev/CareConnect-Beta";
+const GITHUB_REPO = "hansikabalanarayanan-dev/care-connect";
 // ===== END OF SETTINGS =====
 
 const T = {

@@ -4,7 +4,7 @@ The website for CareConnect, a phone app that helps people in North Carolina fin
 
 **Live site:** https://careconnect-nc.vercel.app
 
-The app itself lives in [CareConnect-Beta](https://github.com/hansikabalanarayanan-dev/CareConnect-Beta).
+The app itself lives in [care-connect](https://github.com/hansikabalanarayanan-dev/care-connect).
 
 ## What's here
 
